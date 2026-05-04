@@ -1,0 +1,48 @@
+name: SSH Session (Stable)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ssh:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Update system
+        run: |
+          sudo apt update -y
+
+      - name: Install tmate
+        run: |
+          sudo apt install -y tmate
+
+      - name: Start SSH session
+        run: |
+          echo "=============================="
+          echo "🚀 STARTING SSH SESSION"
+          echo "=============================="
+
+          # Start session
+          tmate -S /tmp/tmate.sock new-session -d
+
+          # Wait until ready
+          tmate -S /tmp/tmate.sock wait tmate-ready
+
+          echo ""
+          echo "🔐 SSH:"
+          tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}'
+
+          echo ""
+          echo "🌐 WEB:"
+          tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
+
+          echo ""
+          echo "💡 للحصول على root اكتب:"
+          echo "sudo su"
+          echo "=============================="
+
+      - name: Keep alive
+        run: |
+          echo "Session will stay alive for 6 hours..."
+          sleep 21600
